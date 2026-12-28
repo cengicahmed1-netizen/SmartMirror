@@ -81,11 +81,16 @@ int main()
 
     sf::Text versionText(font);
     versionText.setCharacterSize(16);
-    sf::Text sat(font);       sat.setCharacterSize(140);
-    sf::Text naslov(font);    naslov.setCharacterSize(40);
-    sf::Text weather(font);   weather.setCharacterSize(40);
-    sf::Text music(font);     music.setCharacterSize(40);
-    sf::Text status(font);    status.setCharacterSize(30);
+    sf::Text sat(font);       
+    sat.setCharacterSize(120);
+    sf::Text naslov(font);    
+    naslov.setCharacterSize(40);
+    sf::Text weather(font);   
+    weather.setCharacterSize(40);
+    sf::Text music(font);     
+    music.setCharacterSize(40);
+    sf::Text status(font);    
+    status.setCharacterSize(30);
     sf::Text datum(font);
     sf::Text subtitle(font);
     sf::Text weatherTitle(font);
@@ -125,7 +130,7 @@ int main()
    navHome.setString("○ HOME");
 navMusic.setString("○ MUSIC");
 navSettings.setString("○ SETTINGS");
-musicTitle.setString("♪ Music");
+musicTitle.setString("Music");
 musicTitle.setFillColor(sf::Color::White);
 
 if(trenutniEkran == Ekran::Home)
@@ -161,13 +166,30 @@ if(trenutniEkran == Ekran::Settings)
     sidebarline.setFillColor(sf::Color(255, 255, 255, 50));
     sidebarline.setPosition({250.f, 300.f});
 
+    sf::RectangleShape sidebarInfoDivider({150.f, 1.f});
+    sidebarInfoDivider.setFillColor(sf::Color(255, 255, 255, 35));
+    sidebarInfoDivider.setPosition({68.f, 700.f});
+
+    sf::RectangleShape navIndicator({4.f, 42.f});
+    navIndicator.setFillColor(sf::Color::White);
+    navIndicator.setPosition({48.f, 300.f});
+
+    float navIndicatorY = 300.f;
+
+    sf::RectangleShape headerDivider({900.f, 1.f});
+    headerDivider.setFillColor(sf::Color(255, 255, 255, 35));
+    headerDivider.setPosition({
+        contentCenter - 450.f,
+        465.f
+    });
+
     sf::RectangleShape weatherPanel({cardWidth, cardHeight});
     weatherTitle.setCharacterSize(28);
 
     sf::RectangleShape musicPanel({cardWidth, cardHeight});
-    musicPanel.setFillColor(sf::Color(255, 255, 255, 20));
+    musicPanel.setFillColor(sf::Color(255, 255, 255, 14));
     musicPanel.setOutlineThickness(1.f);
-    musicPanel.setOutlineColor(sf::Color(255, 255, 255, 50));
+    musicPanel.setOutlineColor(sf::Color(255, 255, 255, 40));
 
     
 
@@ -177,9 +199,9 @@ if(trenutniEkran == Ekran::Settings)
     sf::Text weatherInfo(font);
     weatherInfo.setCharacterSize(24);
 
-    weatherPanel.setFillColor(sf::Color(255,255,255,20));
+    weatherPanel.setFillColor(sf::Color(255,255,255,14));
     weatherPanel.setOutlineThickness(1.f);
-    weatherPanel.setOutlineColor(sf::Color(255,255,255,50));
+    weatherPanel.setOutlineColor(sf::Color(255,255,255,40));
 
     sf::Clock clock;
 
@@ -322,6 +344,20 @@ if(trenutniEkran == Ekran::Settings)
                 transitioning = false;
             }
         }
+
+        float targetIndicatorY = 300.f;
+
+        if(trenutniEkran == Ekran::Music){
+            targetIndicatorY = 390.f;
+        }
+
+        if(trenutniEkran == Ekran::Settings){
+            targetIndicatorY = 480.f;
+        }
+
+        navIndicatorY += (targetIndicatorY - navIndicatorY) * std::min(1.f, 12.f * dt);
+
+        navIndicator.setPosition({48.f, navIndicatorY});
 
         notifications.erase(
             std::remove_if(
@@ -509,12 +545,12 @@ if(trenutniEkran == Ekran::Settings)
 
         sat.setPosition({
             contentCenter - transitionOffset,
-            180.f
+            160.f
         });
 
         datum.setPosition({
             contentCenter - transitionOffset,
-            360.f
+            315.f
         });
 
 naslov.setPosition({
@@ -584,6 +620,7 @@ glow.setPosition(sat.getPosition() + sf::Vector2f(-3.f, -3.f));
                 prozor.draw(songtitle);      
                 prozor.draw(artist);
                 prozor.draw(controls);
+                prozor.draw(headerDivider);
                 break;
 
             case Ekran::Music:
@@ -596,10 +633,14 @@ glow.setPosition(sat.getPosition() + sf::Vector2f(-3.f, -3.f));
                 break;
         }
 
+        prozor.draw(sidebarline);
+        prozor.draw(navIndicator);
+        prozor.draw(sidebarInfoDivider);
+
         prozor.draw(navHome);
         prozor.draw(navMusic);
         prozor.draw(navSettings);
-        prozor.draw(sidebarline);
+        
 
 
        for(size_t i = 0; i < notifications.size();i++){

@@ -61,6 +61,10 @@ int main()
     const float cardHeight = 250.f;
     const float cardGap = 50.f;
 
+    const float cardsTotalWidth = cardWidth * 2.f + cardGap;
+    const float cardsStartX = contentCenter - cardsTotalWidth / 2.f;
+    const float cardsY = 650.f;
+
     sf::Font font;
     if (!font.openFromFile("Roboto-VariableFont_wdth,wght.ttf"))
         return -1;
@@ -147,12 +151,6 @@ if(trenutniEkran == Ekran::Settings)
         navSettings.setString("● SETTINGS");
         navSettings.setFillColor(active);
     }
-
-    sf::Text glow = sat;
-    glow.move({0.f,0.f});
-    glow.setFillColor(sf::Color(255, 255, 255, 40));
-
-    prozor.draw(glow);
     
 
     sf::RectangleShape panel({ 1200.f, 700.f });
@@ -163,11 +161,10 @@ if(trenutniEkran == Ekran::Settings)
     sidebarline.setFillColor(sf::Color(255, 255, 255, 50));
     sidebarline.setPosition({250.f, 300.f});
 
-    sf::RectangleShape weatherPanel({350.f, 250.f});
-    sf::Text wetherTitle(font);
+    sf::RectangleShape weatherPanel({cardWidth, cardHeight});
     weatherTitle.setCharacterSize(28);
 
-    sf::RectangleShape musicPanel({350.f, 250.f});
+    sf::RectangleShape musicPanel({cardWidth, cardHeight});
     musicPanel.setFillColor(sf::Color(255, 255, 255, 20));
     musicPanel.setOutlineThickness(1.f);
     musicPanel.setOutlineColor(sf::Color(255, 255, 255, 50));
@@ -346,6 +343,11 @@ if(trenutniEkran == Ekran::Settings)
                    << std::setw(2) << std::setfill('0') << local->tm_min;
 
         sat.setString(vrijemeStr.str());
+        auto clockBounds = sat.getLocalBounds();
+        sat.setOrigin({
+            clockBounds.position.x + clockBounds.size.x / 2.f,
+            clockBounds.position.y + clockBounds.size.y / 2.f
+        });
         const char* dani[] = {
             "Sunday",
             "Monday",
@@ -355,6 +357,7 @@ if(trenutniEkran == Ekran::Settings)
             "Friday",
             "Saturday"
         };
+
 
         
 
@@ -373,6 +376,7 @@ if(trenutniEkran == Ekran::Settings)
             "December"
         };
 
+
     std::string datumString =
         std::string(dani[local->tm_wday]) +
         "\n" +
@@ -384,10 +388,16 @@ if(trenutniEkran == Ekran::Settings)
 
         datum.setString(datumString);
 
+        auto dateBounds = datum.getLocalBounds();
+        datum.setOrigin({
+            dateBounds.position.x + dateBounds.size.x / 2.f,
+            dateBounds.position.y + dateBounds.size.y / 2.f
+        });
+
         music.setString("MUSIC\n\nNo song playing");
 
         weatherTitle.setString("Weather");
-        weatherTemp.setString("22°C");
+        weatherTemp.setString("22 C");
         weatherInfo.setString(
             "Sunny\n"
             "Humidity\n"
@@ -395,17 +405,17 @@ if(trenutniEkran == Ekran::Settings)
         );
         songtitle.setString("No song playing");
         artist.setString("Waiting for Spotify...");
-        controls.setString("⏮   ▶   ⏭");
-        weatherPanel.setPosition({420.f, 480.f});
-        musicPanel.setPosition({1150.f, 480.f});
+        controls.setString("<    PLAY   >");
+        weatherPanel.setPosition({cardsStartX, cardsY});
+        musicPanel.setPosition({cardsStartX + cardWidth + cardGap, cardsY});
         albumCover.setPosition({musicPanel.getPosition().x + 25.f, musicPanel.getPosition().y + 55.f});
         songtitle.setPosition({musicPanel.getPosition().x + 170.f, musicPanel.getPosition().y + 60.f});
         artist.setPosition({musicPanel.getPosition().x + 170.f, musicPanel.getPosition().y + 100.f});
         controls.setPosition({musicPanel.getPosition().x + 120.f, musicPanel.getPosition().y + 190.f});
-        weatherTitle.setPosition({weatherPanel.getPosition().x + 20.f, weatherPanel.getPosition().y + 15.f});
-        musicTitle.setPosition({musicPanel.getPosition().x + 20.f, musicPanel.getPosition().y + 15.f});
-        weatherTemp.setPosition({470.f, 510.f});
-        weatherInfo.setPosition({450.f, 610.f});
+        weatherTitle.setPosition({weatherPanel.getPosition().x + 25.f, weatherPanel.getPosition().y + 20.f});
+        musicTitle.setPosition({musicPanel.getPosition().x + 25.f, musicPanel.getPosition().y + 20.f});
+        weatherTemp.setPosition({weatherPanel.getPosition().x + 25.f, weatherPanel.getPosition().y + 70.f});
+        weatherInfo.setPosition({weatherPanel.getPosition().x + 25.f, weatherPanel.getPosition().y + 155.f});
         
         std::string imeTeme;
         switch (trenutnaTema) {
@@ -498,14 +508,14 @@ if(trenutniEkran == Ekran::Settings)
         versionText.setFillColor(sf::Color(180,180, 180));
 
         sat.setPosition({
-    velicina.x / 2.f - transitionOffset,
-    120.f
-});
+            contentCenter - transitionOffset,
+            180.f
+        });
 
-datum.setPosition({
-    velicina.x / 2.f - 130.f,
-    375.f
-});
+        datum.setPosition({
+            contentCenter - transitionOffset,
+            360.f
+        });
 
 naslov.setPosition({
     velicina.x / 2.f - 120.f,
@@ -556,30 +566,24 @@ sf::Text glow = sat;
 glow.setFillColor(sf::Color(255, 255, 255, 40));
 glow.setPosition(sat.getPosition() + sf::Vector2f(-3.f, -3.f));
 
-prozor.draw(weatherPanel);
-        prozor.draw(musicPanel);
-        prozor.draw(musicTitle);
-        prozor.draw(weatherTitle);
-
-
         prozor.clear(pozadina);
 
         switch (trenutniEkran)
         {
             case Ekran::Home:
-                drawHomeScreen(prozor, sat, naslov, weather, music, status, panel);
+                prozor.draw(sat);
                 prozor.draw(datum);
+                prozor.draw(status);
                 prozor.draw(weatherPanel);
                 prozor.draw(weatherTitle);
                 prozor.draw(weatherTemp);
                 prozor.draw(weatherInfo);
                 prozor.draw(musicPanel);
-                prozor.draw(albumCover);
-                prozor.draw(songtitle);
-                prozor.draw(artist);
-                prozor.draw(controls);      
                 prozor.draw(musicTitle);
-                prozor.draw(music);
+                prozor.draw(albumCover);
+                prozor.draw(songtitle);      
+                prozor.draw(artist);
+                prozor.draw(controls);
                 break;
 
             case Ekran::Music:
@@ -652,9 +656,9 @@ prozor.draw(weatherPanel);
         
         prozor.draw(box);
         prozor.draw(t);
-        prozor.draw(versionText);
-        prozor.draw(glow);
+        
        }
+       prozor.draw(versionText);
 
         prozor.display();
     }
